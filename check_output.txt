@@ -1,0 +1,92 @@
+=== PC-141 YM-B13 Certified Verification Suite ===
+[Section 1] Elementary lattice geometry and exact rational identities
+  a_2 = [6.750000, 6.750000], e^(16/27)/(3/20) = [12.057809, 12.057810] <= 13
+  PASS: all geometric and polynomial identities verified.
+[Section 2] Exact Raney/BFS lattice-animal bound T(Delta, n) <= a(Delta)^(n-1)
+  Raney exact D=3, n=1: valid=1 == T(3,1)=1
+  Raney exact D=3, n=2: valid=3 == T(3,2)=3
+  Raney exact D=3, n=3: valid=9 == T(3,3)=9
+  Raney exact D=3, n=4: valid=28 == T(3,4)=28
+  Raney exact D=4, n=1: valid=1 == T(4,1)=1
+  Raney exact D=4, n=2: valid=4 == T(4,2)=4
+  Raney exact D=4, n=3: valid=18 == T(4,3)=18
+  Raney exact D=5, n=1: valid=1 == T(5,1)=1
+  Raney exact D=5, n=2: valid=5 == T(5,2)=5
+  PASS: Raney bijection and algebraic induction verified (D=4..40, n=1..20).
+[Section 3] Theorem 1: beta_0(d) = 1/(8000 d^3), C_1=13, C_2=1/2, C_N=N^(1/4)
+  d=  2: N0=   140 Bmin=    49 kap>=8.2819 C1L<=12.058 C2L>=4.283 C1S<=1.036 C2S>=2.195
+  d=  3: N0=   315 Bmin=    55 kap>=8.8099 C1L<=8.825 C2L>=3.703 C1S<=0.886 C2S>=1.450
+  d=  4: N0=   560 Bmin=    65 kap>=9.2733 C1L<=8.464 C2L>=3.650 C1S<=0.932 C2S>=1.202
+  d=  5: N0=   875 Bmin=    75 kap>=9.6597 C1L<=8.325 C2L>=3.697 C1S<=0.975 C2S>=1.076
+  d= 10: N0=  3500 Bmin=   135 kap>=10.9399 C1L<=8.136 C2L>=3.209 C1S<=1.093 C2S>=0.859
+  d= 44: N0= 67760 Bmin=   551 kap>=13.8319 C1L<=8.037 C2L>=2.146 C1S<=1.220 C2S>=0.716
+  d=100: N0=350000 Bmin=  1237 kap>=15.4630 C1L<=8.024 C2L>=2.262 C1S<=1.245 C2S>=0.694
+  Uniform d>=2 revival upper bound = [0.000000431, 0.000000432] <= 0.05
+  Uniform d>=3 terminal lhs ub = [0.466069, 0.466070] <= 0.5
+  Uniform d>=2 good-plaquette ub = [0.294988, 0.294989] <= e^(-1/2) = 0.606530
+  Uniform d>=10 bad-plaquette tail ub = [0.519820, 0.519821] <= e^(-1/2)
+  Uniform d>=3 small-N base ub = [0.583984, 0.583985] <= e^(-1/2), C1 ub = [2.3802, 2.3803] <= 13
+  Sampled d=2..100: min C2L >= 2.1237, min C2S >= 0.6941, max C1L <= 12.058, max C1S <= 1.245
+  PASS: Theorem 1 certified for ALL d >= 2, ALL N >= 1, ALL L >= 1.
+[Section 4] Theorem 2: large-N beta_1(d) = 1/(1000 d^2), N_1(d) = ceil(60 d^2 log(10d)), C_1=19, C_2=1/2
+  d=  2: N1=     719 Bmin=   179 kap>=5.201 gam<=0.001427 C1L<=18.087 C2L>=2.664
+  d=  3: N1=    1837 Bmin=   229 kap>=5.321 gam<=0.001251 C1L<=13.237 C2L>=1.666
+  d=  4: N1=    3542 Bmin=   295 kap>=5.493 gam<=0.001049 C1L<=12.696 C2L>=1.317
+  d=  5: N1=    5869 Bmin=   365 kap>=5.654 gam<=0.000892 C1L<=12.488 C2L>=1.137
+  d= 10: N1=   27632 Bmin=   767 kap>=6.232 gam<=0.000498 C1L<=12.204 C2L>=0.822
+  d= 20: N1=  127160 Bmin=  1673 kap>=6.873 gam<=0.000262 C1L<=12.103 C2L>=0.683
+  d= 50: N1=  932192 Bmin=  4755 kap>=7.759 gam<=0.000108 C1L<=12.051 C2L>=0.604
+  d=100: N1= 4144654 Bmin= 10465 kap>=8.443 gam<=0.000055 C1L<=12.035 C2L>=0.578
+  Uniform d>=10: term<=0.2106, good<=0.5912, bad<=0.000004, C1<=18.087 <= 19
+  PASS: Theorem 2 certified for ALL d >= 2, ALL N >= N_1(d), ALL L >= 1.
+[Section 5] Theorem 3: Dimension-specific sharp beta_0^sharp(d) and truncated-model gain
+  d= 2: beta0=3.10e-04 (gain 16.79 dec), N0=  32 (gain 11.50 dec), Bmin= 11, C2L>=0.861, C2S>=0.536
+  d= 3: beta0=2.60e-05 (gain 25.89 dec), N0= 132 (gain 12.65 dec), Bmin= 23, C2L>=0.714, C2S>=0.509
+  d= 4: beta0=6.80e-06 (gain 35.43 dec), N0= 300 (gain 13.54 dec), Bmin= 35, C2L>=0.602, C2S>=0.515
+  d= 5: beta0=2.70e-06 (gain 45.13 dec), N0= 540 (gain 14.25 dec), Bmin= 47, C2L>=0.587, C2S>=0.512
+  d= 6: beta0=1.30e-06 (gain 54.89 dec), N0= 846 (gain 14.85 dec), Bmin= 59, C2L>=0.621, C2S>=0.545
+  d= 8: beta0=4.70e-07 (gain 74.57 dec), N0=1664 (gain 15.80 dec), Bmin= 83, C2L>=0.647, C2S>=0.513
+  d=10: beta0=2.20e-07 (gain 94.34 dec), N0=2700 (gain 16.56 dec), Bmin=105, C2L>=0.552, C2S>=0.520
+  Truncated-model gamma gain at d= 2: [661.15, 661.16]x sharper than 1000 d beta
+  Truncated-model gamma gain at d= 3: [495.86, 495.87]x sharper than 1000 d beta
+  Truncated-model gamma gain at d= 4: [440.77, 440.78]x sharper than 1000 d beta
+  Truncated-model gamma gain at d=10: [367.30, 367.31]x sharper than 1000 d beta
+  Erratum check d=2: (e^8 * 50 / 10^3)^d = [22215.27, 22215.28] > 1
+  Erratum check d=3: (e^8 * 50 / 10^3)^d = [3311140.26, 3311140.27] > 1
+  Erratum check d=4: (e^8 * 50 / 10^3)^d = [493518501.14, 493518501.15] > 1
+  PASS: Theorem 3 and truncated-model sharpening certified.
+[Section 6] Independent exact finite-N / finite-box verification
+  6a. Exact d=2 U(N) free-cube Wilson loops via Toeplitz determinant:
+    N=1, beta=0.000016 (Thm1_bdry): Wp=[0.000015624999, 0.000015625000], 1x1 ratio=0.000001982
+    N=1, beta=0.000310 (Thm3_bdry): Wp=[0.000309999985, 0.000309999986], 1x1 ratio=0.000039316
+    N=2, beta=0.000016 (Thm1_bdry): Wp=[0.000007812499, 0.000007812500], 1x1 ratio=0.000000496
+    N=2, beta=0.000310 (Thm3_bdry): Wp=[0.000154999999, 0.000155000000], 1x1 ratio=0.000009829
+    N=3, beta=0.000016 (Thm1_bdry): Wp=[0.000005208333, 0.000005208334], 1x1 ratio=0.000000221
+    N=3, beta=0.000310 (Thm3_bdry): Wp=[0.000103333333, 0.000103333334], 1x1 ratio=0.000004369
+    N=4, beta=0.000016 (Thm1_bdry): Wp=[0.000003906249, 0.000003906250], 1x1 ratio=0.000000124
+    N=4, beta=0.000310 (Thm3_bdry): Wp=[0.000077499999, 0.000077500000], 1x1 ratio=0.000002458
+  6b. Exact d=3 unit-cube U(1) Wilson loops:
+    N=1, beta=0.0000046: Wp=[0.000004629629, 0.000004629630] < rhs=7.884898
+    N=1, beta=0.0000260: Wp=[0.000025999999, 0.000026000000] < rhs=7.884898
+  6c. Exact d=3 unit-cube U(2) Wilson loops:
+    N=2, beta=0.0000046: Wp=[0.000002314814, 0.000002314815] < rhs=15.769797
+    N=2, beta=0.0000260: Wp=[0.000012999999, 0.000013000000] < rhs=15.769797
+    U(2) character identity sum c_{a,b}(0.3)^2 == Z_2(0.6) contains 0 (certified).
+  6d. Exact certified MLE checks (U(1), U(2) Weyl/Bessel + truncated exp_3 + 3D cube + Weingarten S_-):
+    Passed: U(1) x4 + trunc exp_3 + 3D cube, U(2) x4, S_- Casimir (N=2,3) — all diffs contain 0.
+  6e. Exact u(N) Casimir identity sum_X X_{ab} X_{cd} = -delta_{ad} delta_{bc} (N=1..5):
+  PASS: all exact 2D/3D Wilson loop, MLE, and Casimir checks passed.
+[Section 7] Exact counterexamples for arXiv:2505.16585v3 errata
+  |ell| > area(ell) counterexamples (R<=T<=6): [(1, 1), (1, 2), (1, 3), (1, 4), (1, 5), (1, 6), (2, 2), (2, 3), (2, 4), (2, 5), (2, 6), (3, 3), (3, 4), (3, 5)]
+  e^8 * 50 / 10^3 = [149.0478, 149.0479] (so e^(8d)*50^d > 10^(3d) for all d>=2)
+  exp_1(-2) = -1 < 0 (absolute value bars required in Lemma 4.43 / line 1938)
+  PASS: all arXiv:2505.16585v3 errata witnesses verified.
+[Section 8] Tamper-detection self-tests
+  Tamper caught: corrupted beta_0(2)=1/1000
+  Tamper caught: corrupted C_1 cap = 10
+  Tamper caught: corrupted C_2 target = 3
+  Tamper caught: corrupted Thm2 N_1(2)=20
+  Tamper caught: flipped MLE D_- sign
+  Tamper caught: corrupted Raney count
+  PASS: all 6/6 tamper tests caught.
+=== ALL CHECKS PASSED (exit 0) ===

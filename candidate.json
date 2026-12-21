@@ -1,0 +1,91 @@
+{
+  "problem": "PC-141",
+  "block": "YM-B13",
+  "title": "Self-contained proof, exponential-to-polynomial sharpening, and certified constants for the rank-independent U(N) Wilson area law (beta_0(d) = 1/(8000 d^3), C_1 = 13, C_2 = 1/2, C_N = N^(1/4))",
+  "claim_type": "complete_solution",
+  "which_open_part": "Proves the full YM-B13 statement for every dimension d >= 2, every free cube [-L, L]^d (L >= 1), every rank N >= 1, every beta in [0, beta_0(d)], and every rectangular loop ell in the cube, with completely explicit, certified, N-independent constants beta_0(d) = 1/(8000 d^3), C_{1,d} = 13, C_{2,d} = 1/2, and d-independent perimeter factor C_N = N^(1/4). Also proves a sharpened large-N regime beta_1(d) = 1/(1000 d^2) for N >= ceil(60 d^2 log(10d)), sharper dimension-specific thresholds for d in {2,3,4,5,6,8,10} (16.79 to 94.34 decades above 10^(-10d)/d), a 367x-661x sharpened truncated-model base gamma, and audits substantive gaps/typos in arXiv:2505.16585v3 (including the false |ell| <= area(ell) step on line 1987, the 10^(10d) vs 10^10 rank cutoff mismatch on line 1110, the dropped absolute value bars on line 1938, and the incomplete deformation induction on line 1671). Completely self-contained (direct u(N) Casimir proof of the single-location master loop equation, explicit high-temperature cluster bijection for small N instead of an unquantified Osterwalder-Seiler black box, and Raney/BFS lattice-animal proof).",
+  "main_results": {
+    "theorem1_universal": {
+      "scope": "all d >= 2, all N >= 1, all L >= 1, all 0 <= beta <= beta_0(d)",
+      "beta_0_d": "1/(8000*d^3)",
+      "N_0_d": "35*d^2",
+      "C_1_d": "13",
+      "C_2_d": "1/2",
+      "C_N": "N^(1/4)",
+      "c_B": "7/20",
+      "eta": "3/10",
+      "eta_prime": "1/2",
+      "theta": "17/20",
+      "rho": "4/5",
+      "sampled_d_2_to_100_min_C2_L": ">= 2.1237",
+      "sampled_d_2_to_100_min_C2_S": ">= 0.6941",
+      "sampled_d_2_to_100_max_C1_L": "<= 12.058",
+      "sampled_d_2_to_100_max_C1_S": "<= 1.245",
+      "uniform_d_ge_10_bad_tail_ub": "[0.519820, 0.519821]",
+      "uniform_d_ge_3_small_N_base_ub": "[0.583984, 0.583985]",
+      "uniform_d_ge_2_good_ub": "[0.294988, 0.294989]",
+      "uniform_d_ge_2_revival_ub": "[0.000000431, 0.000000432]"
+    },
+    "theorem2_large_N": {
+      "scope": "all d >= 2, all N >= N_1(d), all L >= 1, all 0 <= beta <= beta_1(d)",
+      "beta_1_d": "1/(1000*d^2)",
+      "N_1_d": "ceil(60*d^2*log(10*d))",
+      "C_1_d": "19",
+      "C_2_d": "1/2",
+      "C_N": "N^(1/4)",
+      "uniform_d_ge_10_good_ub": "<= 0.5912",
+      "uniform_d_ge_10_bad_ub": "<= 0.000004",
+      "uniform_d_ge_10_term_ub": "<= 0.2106"
+    },
+    "theorem3_dimension_specific": {
+      "d_2": {"beta_0_sharp": "31/100000", "N_0": 32, "B_min": 11, "gain_beta_dec": ">= 16.79", "gain_N0_dec": ">= 11.50", "C2_L": ">= 0.861", "C2_S": ">= 0.536"},
+      "d_3": {"beta_0_sharp": "13/500000", "N_0": 132, "B_min": 23, "gain_beta_dec": ">= 25.89", "gain_N0_dec": ">= 12.65", "C2_L": ">= 0.714", "C2_S": ">= 0.509"},
+      "d_4": {"beta_0_sharp": "17/2500000", "N_0": 300, "B_min": 35, "gain_beta_dec": ">= 35.43", "gain_N0_dec": ">= 13.54", "C2_L": ">= 0.602", "C2_S": ">= 0.515"},
+      "d_5": {"beta_0_sharp": "27/10000000", "N_0": 540, "B_min": 47, "gain_beta_dec": ">= 45.13", "gain_N0_dec": ">= 14.25", "C2_L": ">= 0.587", "C2_S": ">= 0.512"},
+      "d_6": {"beta_0_sharp": "13/10000000", "N_0": 846, "B_min": 59, "gain_beta_dec": ">= 54.89", "gain_N0_dec": ">= 14.85", "C2_L": ">= 0.621", "C2_S": ">= 0.545"},
+      "d_8": {"beta_0_sharp": "47/100000000", "N_0": 1664, "B_min": 83, "gain_beta_dec": ">= 74.57", "gain_N0_dec": ">= 15.80", "C2_L": ">= 0.647", "C2_S": ">= 0.513"},
+      "d_10": {"beta_0_sharp": "11/50000000", "N_0": 2700, "B_min": 105, "gain_beta_dec": ">= 94.34", "gain_N0_dec": ">= 16.56", "C2_L": ">= 0.552", "C2_S": ">= 0.520"},
+      "truncated_model_gamma_gain": {
+        "d_2": "[661.15, 661.16]",
+        "d_3": "[495.86, 495.87]",
+        "d_4": "[440.77, 440.78]",
+        "d_10": "[367.30, 367.31]"
+      }
+    },
+    "finite_N_checks": {
+      "d2_toeplitz_N": [1, 2, 3, 4],
+      "d3_unit_cube_N": [1, 2],
+      "u2_character_identity_S2": "contains 0 (certified)",
+      "mle_exact_checks": "U(1) x4 + trunc exp_3 + 3D cube, U(2) x4, S_- Casimir (N=2,3), u(N) Casimir (N=1..5)",
+      "raney_exact_enumeration": "D=3 (n=1..4), D=4 (n=1..3), D=5 (n=1..2) + Fraction induction D=4..40, n=1..20"
+    },
+    "preprint_errata": {
+      "primary_source": "arXiv:2505.16585v3",
+      "e8_times_50_over_1000": "[149.0478, 149.0479]",
+      "d2_ratio_e8d_50d_over_10_3d": "[22215.27, 22215.28]",
+      "d3_ratio_e8d_50d_over_10_3d": "[3311140.26, 3311140.27]",
+      "d4_ratio_e8d_50d_over_10_3d": "[493518501.14, 493518501.15]",
+      "exp1_minus_2": "-1"
+    }
+  },
+  "references": [
+    {"id": "CNS25a", "arxiv": "2505.16585v3", "status": "HTTP 200"},
+    {"id": "CNS25b", "arxiv": "2509.04688v2", "status": "HTTP 200"},
+    {"id": "CPS23", "doi": "10.1090/cams/59", "arxiv": "2307.06790", "status": "Crossref + HTTP 200"},
+    {"id": "OS78", "doi": "10.1016/0003-4916(78)90039-8", "status": "Crossref HTTP 200"},
+    {"id": "Cha19", "doi": "10.1007/s00220-019-03353-3", "status": "Crossref HTTP 200"},
+    {"id": "SSZ24", "doi": "10.1214/24-EJP1090", "status": "Crossref HTTP 200"},
+    {"id": "DF80", "doi": "10.1007/BF01222514", "status": "Crossref HTTP 200"},
+    {"id": "Wil74", "doi": "10.1103/PhysRevD.10.2445", "status": "Crossref HTTP 200"},
+    {"id": "GW80", "doi": "10.1103/PhysRevD.21.446", "status": "Crossref HTTP 200"},
+    {"id": "Ran60", "doi": "10.1090/S0002-9947-1960-0114765-9", "status": "Crossref HTTP 200"}
+  ],
+  "tamper_tests": "6/6 caught",
+  "verification": {
+    "command": "sh verify.sh",
+    "output_file": "check_output.txt",
+    "exit_code": 0,
+    "deterministic_byte_exact": true,
+    "status": "PASS"
+  }
+}
