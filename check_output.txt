@@ -88,5 +88,13 @@
   Tamper caught: corrupted Thm2 N_1(2)=20
   Tamper caught: flipped MLE D_- sign
   Tamper caught: corrupted Raney count
-  PASS: all 6/6 tamper tests caught.
+  Tamper caught: old terminal boundary on (p^2, K_1, empty)
+  Tamper caught: wrong delta_{p_0^-1} balance rule
+  PASS: all 8/8 tamper tests caught.
+[Section 9] Revision 1 regression checks (terminal boundary, delta_{p_0}, conjugates, Zenodo 24820663)
+  9a. Omega BFS (d=2, L=2, P=empty, B=3, ell=partial p): |Omega|=71, interior=1, term_no_op=2, term_exit=68 (all satisfy Lemma 9(2))
+  9b. Orientation balance: c(s') = c(s) + c(partial p_0) verified in 4/4 D+/D- cases; delta_{p_0} balanced, delta_{p_0^-1} unbalanced.
+  9c. Conjugate-pair cancellation: |S|=3 -> |{|p|}|=2 -> |supp(J_hat)|=2; o({p}) cannot balance 1x2 rectangle.
+  9d. Zenodo 24820663 ratios: trunc (160/9)/(121/40) = [5.876951, 5.876952]x; d=4 N=480 match slope <= 27.884*beta ([1.912697, 1.912698]x smaller than (160/3)*beta).
+  PASS: all Revision 1 regression checks passed.
 === ALL CHECKS PASSED (exit 0) ===

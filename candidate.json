@@ -61,11 +61,41 @@
     },
     "preprint_errata": {
       "primary_source": "arXiv:2505.16585v3",
+      "prior_disclosure_of_perimeter_issue": "10.5281/zenodo.24820663 (v1.0.0, 2026-12-04)",
       "e8_times_50_over_1000": "[149.0478, 149.0479]",
       "d2_ratio_e8d_50d_over_10_3d": "[22215.27, 22215.28]",
       "d3_ratio_e8d_50d_over_10_3d": "[3311140.26, 3311140.27]",
       "d4_ratio_e8d_50d_over_10_3d": "[493518501.14, 493518501.15]",
       "exp1_minus_2": "-1"
+    },
+    "prior_public_deposit_comparison": {
+      "citation": "Sonny, Explicit Tightened Constants for Large-N Lattice U(N) Yang-Mills Area Law (arXiv:2505.16585), v1.0.0, Zenodo (2026-12-04)",
+      "doi": "10.5281/zenodo.24820663",
+      "url": "https://zenodo.org/records/24820663",
+      "bundle_id": "gcy-ym-arealaw-explicit-2505-v1",
+      "archive_sha256": "0657524e72e7b9dbdb28cdbf28877cc158f88a330cf7422e96c0a2deedd3bfeb",
+      "scope": "d in {2,3,4,5}, conditional on arXiv:2505.16585 MLE/trajectory bridge, 1 <= N < N_0(d) left CITED/OPEN (Osterwalder-Seiler), Lean 4.34.1 arithmetic checks (trustLevel=0, axioms=[propext]), C_1=2, C_2>=ln 2",
+      "perim_sep": {
+        "d_2": {"beta_0": "1/1000", "N_0": 160, "C_perim": "16/9"},
+        "d_3": {"beta_0": "1/6000", "N_0": 658, "C_perim": "20736/14641"},
+        "d_4": {"beta_0": "1/16000", "N_0": 1520, "C_perim": "64000000/47045881"},
+        "d_5": {"beta_0": "1/30000", "N_0": 2667, "C_perim": "377801998336/282429536481"}
+      },
+      "all_rect": {
+        "d_2": {"beta_0": "1/10000", "N_0": 160},
+        "d_3": {"beta_0": "1/25000", "N_0": 552},
+        "d_4": {"beta_0": "1/50000", "N_0": 1360},
+        "d_5": {"beta_0": "1/90000", "N_0": 2525}
+      },
+      "truncated_base": "(160/9)*(d-1)*beta (d=4: (160/3)*beta at N_0_trunc=480, B_trunc=18, theta=1/2, rho=9/10, prefactor=2)",
+      "our_truncated_base_ratio_rho_10_11": "6400/1089 = [5.876951, 5.876952]x smaller (prefactor 10 vs 2; requires rho=10/11 hypothesis, e.g. d=4, beta<=1/16000, N>=1500, B largest odd <= N/60 so B>=25 and N/B<=1619/25)",
+      "our_d4_N480_matching_slope": "<= 27.884*beta ([1.912697, 1.912698]x smaller than (160/3)*beta at matching B=19, theta=1/2, rho=9/10, prefactor=2)"
+    },
+    "revision_1_fixes": {
+      "review_comment": "issuecomment-7967113985",
+      "terminal_boundary": "Redefined partial Omega in proof.md Sections 4.4-4.5 to states with no allowed operations or at least one allowed operation leaving Omega; re-verified Lemma 9 and Proposition 10 (plus subset fix in revival support) and checked full BFS of Omega for d=2, L=2, P=empty, B=3, ell=partial p (|Omega|=71, including (p^2, K_1, empty) in partial_1 Omega).",
+      "orientation_balance": "Replaced delta_{p_0^{-1}} with delta_{p_0} in proof.md Section 4.2 and Lemma 8(4) using c(s') = c(s) + c(partial p_0) for both D+ and D-; explicitly noted conjugate-pair cancellation in Lemma 3(c) and Lemma 7(2); verified in verify.py Section 9b-9c.",
+      "prior_deposit_comparison": "Added citation and direct comparison against Sonny v1.0.0 (10.5281/zenodo.24820663, 2026-12-04) in proof.md Sections 7.2, 8, 9, README.md, candidate.json, log.md, and verify.py Section 9d."
     }
   },
   "references": [
@@ -78,9 +108,10 @@
     {"id": "DF80", "doi": "10.1007/BF01222514", "status": "Crossref HTTP 200"},
     {"id": "Wil74", "doi": "10.1103/PhysRevD.10.2445", "status": "Crossref HTTP 200"},
     {"id": "GW80", "doi": "10.1103/PhysRevD.21.446", "status": "Crossref HTTP 200"},
-    {"id": "Ran60", "doi": "10.1090/S0002-9947-1960-0114765-9", "status": "Crossref HTTP 200"}
+    {"id": "Ran60", "doi": "10.1090/S0002-9947-1960-0114765-9", "status": "Crossref HTTP 200"},
+    {"id": "Sonny26", "doi": "10.5281/zenodo.24820663", "url": "https://zenodo.org/records/24820663", "published": "2026-12-04", "status": "Zenodo API + archive verified"}
   ],
-  "tamper_tests": "6/6 caught",
+  "tamper_tests": "8/8 caught",
   "verification": {
     "command": "sh verify.sh",
     "output_file": "check_output.txt",

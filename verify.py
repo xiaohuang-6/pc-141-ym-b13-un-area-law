@@ -1002,6 +1002,26 @@ def section_8_tamper_tests() -> None:
         assert cnt == 5, "wrong Raney count caught"
     cases.append(("corrupted Raney count", t6))
 
+    # T7: Old terminal-boundary rule misses (p^2, K_1, empty) on d=2, L=2, P=empty, B=3, ell=partial p
+    def t7():
+        _, _, succ_p2 = _rev1_terminal_boundary_state()
+        in_omega = [x for x in succ_p2 if x[2]]
+        out_omega = [x for x in succ_p2 if not x[2]]
+        # Old rule classifies as interior iff len(in_omega) > 0; require all successors in Omega for well-defined M.
+        old_is_terminal = (len(in_omega) == 0)
+        if (not old_is_terminal) and len(out_omega) > 0:
+            raise AssertionError("old terminal boundary leaves M undefined on (p^2, K_1, empty)")
+    cases.append(("old terminal boundary on (p^2, K_1, empty)", t7))
+
+    # T8: Wrong delta_{p_0^{-1}} orientation rule fails balance on s=(p), negative deformation by p_0=p^{-1}
+    def t8():
+        p, _, _, _ = _rev1_unit_squares_d2()
+        c_s = _edge_current_loop(p)
+        c_wrong = _add_currents(c_s, _edge_current_loop(p))  # delta_{p_0^{-1}} = delta_p
+        if any(v != 0 for v in c_wrong.values()):
+            raise AssertionError("delta_{p_0^{-1}} yields unbalanced (p, delta_p)")
+    cases.append(("wrong delta_{p_0^-1} balance rule", t8))
+
     for name, fn in cases:
         try:
             fn()
@@ -1010,6 +1030,326 @@ def section_8_tamper_tests() -> None:
         else:
             raise RuntimeError(f"TAMPER NOT CAUGHT: {name}")
     print(f"  PASS: all {len(cases)}/{len(cases)} tamper tests caught.")
+
+
+# ---------------------------------------------------------------------------
+# Section 9: Revision 1 regression checks (terminal boundary, delta_{p_0},
+#            conjugate-pair cancellation, and Zenodo 24820663 comparison)
+# ---------------------------------------------------------------------------
+
+def _inv_edge(e):
+    return (e[1], e[0])
+
+
+def _inv_loop(loop: tuple) -> tuple:
+    return tuple(_inv_edge(e) for e in reversed(loop))
+
+
+def _canon_edge(e):
+    return e if e < _inv_edge(e) else _inv_edge(e)
+
+
+def _reduce_loop(word: tuple) -> tuple:
+    """Erase adjacent and cyclic backtrack pairs e e^{-1}."""
+    stk = []
+    for e in word:
+        if stk and stk[-1] == _inv_edge(e):
+            stk.pop()
+        else:
+            stk.append(e)
+    lo, hi = 0, len(stk) - 1
+    while lo < hi and stk[lo] == _inv_edge(stk[hi]):
+        lo += 1
+        hi -= 1
+    return tuple(stk[lo:hi + 1])
+
+
+def _edge_current_loop(loop: tuple) -> dict:
+    cur: dict = {}
+    for e in loop:
+        ce = _canon_edge(e)
+        cur[ce] = cur.get(ce, 0) + (1 if e == ce else -1)
+    return {k: v for k, v in cur.items() if v != 0}
+
+
+def _edge_current_string(s: tuple) -> dict:
+    cur: dict = {}
+    for loop in s:
+        for k, v in _edge_current_loop(loop).items():
+            cur[k] = cur.get(k, 0) + v
+    return {k: v for k, v in cur.items() if v != 0}
+
+
+def _add_currents(c1: dict, c2: dict) -> dict:
+    out = dict(c1)
+    for k, v in c2.items():
+        nv = out.get(k, 0) + v
+        if nv == 0:
+            out.pop(k, None)
+        else:
+            out[k] = nv
+    return out
+
+
+def _is_balanced(s: tuple, J: dict, plaq_loops: dict) -> bool:
+    cur = _edge_current_string(s)
+    for p_id, mult in J.items():
+        if mult:
+            pl = plaq_loops[p_id]
+            cp = _edge_current_loop(pl)
+            cur = _add_currents(cur, {k: mult * v for k, v in cp.items()})
+    return len(cur) == 0
+
+
+def _cancel_conjugates(J: dict) -> dict:
+    """Cancel min(J(p,+1), J(p,-1)) conjugate pairs for each unoriented plaquette p."""
+    out = dict(J)
+    pos_keys = sorted({k[0] for k in out if k[1] == 1 or k[1] == -1})
+    for pk in pos_keys:
+        jp = out.get((pk, 1), 0)
+        jm = out.get((pk, -1), 0)
+        m = min(jp, jm)
+        if m > 0:
+            if jp - m == 0:
+                out.pop((pk, 1), None)
+            else:
+                out[(pk, 1)] = jp - m
+            if jm - m == 0:
+                out.pop((pk, -1), None)
+            else:
+                out[(pk, -1)] = jm - m
+    return {k: v for k, v in out.items() if v > 0}
+
+
+def _unoriented_support_size(J: dict) -> int:
+    return len({k[0] for k, v in J.items() if v > 0})
+
+
+def _rev1_unit_squares_d2():
+    """Return p=[0,1]x[0,1], q=[0,1]x[-1,0] (both interior in [-2,2]^2), plus p1=[0,1]x[0,1], p2=[1,2]x[0,1]."""
+    def sq(x0, y0):
+        return (
+            ((x0, y0), (x0 + 1, y0)),
+            ((x0 + 1, y0), (x0 + 1, y0 + 1)),
+            ((x0 + 1, y0 + 1), (x0, y0 + 1)),
+            ((x0, y0 + 1), (x0, y0)),
+        )
+    return sq(0, 0), sq(0, -1), sq(1, 0), sq
+
+
+def _rotate_to_edge(loop: tuple, target_e):
+    for i, e in enumerate(loop):
+        if e == target_e:
+            return loop[i + 1:] + loop[:i]
+    return None
+
+
+def _allowed_ops_no_bad(s: tuple, K: tuple, sq_coords: list, plaq_pos: dict, B: int, area_ell: int):
+    """Enumerate all allowed operations from (s, K, empty) at the first edge of s[0] (P=empty)."""
+    if not s:
+        return []
+    l1 = s[0]
+    rest = s[1:]
+    e = l1[0]
+    a = l1[1:]
+    ops = []
+    # Splittings (within l1)
+    for j in range(1, len(l1)):
+        ej = l1[j]
+        if ej == e:
+            a1, a2 = l1[1:j], l1[j + 1:]
+            new_loops = [x for x in (_reduce_loop((e,) + a1), _reduce_loop((ej,) + a2)) if x] + list(rest)
+            ops.append(("S+", tuple(new_loops), K))
+        elif ej == _inv_edge(e):
+            a1, a2 = l1[1:j], l1[j + 1:]
+            new_loops = [x for x in (_reduce_loop(a1), _reduce_loop(a2)) if x] + list(rest)
+            ops.append(("S-", tuple(new_loops), K))
+    # Mergers (with l_k, k >= 2)
+    for k_idx in range(1, len(s)):
+        lk = s[k_idx]
+        others = [s[m] for m in range(1, len(s)) if m != k_idx]
+        for j, ej in enumerate(lk):
+            b = lk[j + 1:] + lk[:j]
+            if ej == e:
+                merged = _reduce_loop((e,) + a + (ej,) + b)
+                new_loops = ([merged] if merged else []) + others
+                ops.append(("M+", tuple(new_loops), K))
+            elif ej == _inv_edge(e):
+                merged = _reduce_loop(a + b)
+                new_loops = ([merged] if merged else []) + others
+                ops.append(("M-", tuple(new_loops), K))
+    # Deformations (by oriented plaquettes containing e or e^-1 with K(|p0|) >= 1)
+    for idx, coord in enumerate(sq_coords):
+        if K[idx] < 1:
+            continue
+        p_pos = plaq_pos[coord]
+        p_neg = _inv_loop(p_pos)
+        for orient, pl in ((1, p_pos), (-1, p_neg)):
+            c_plus = _rotate_to_edge(pl, e)
+            if c_plus is not None:
+                nl = _reduce_loop((e,) + c_plus + (e,) + a)
+                new_loops = ([nl] if nl else []) + list(rest)
+                K2 = list(K); K2[idx] -= 1
+                ops.append((f"D+({coord},{orient})", tuple(new_loops), tuple(K2)))
+            c_minus = _rotate_to_edge(pl, _inv_edge(e))
+            if c_minus is not None:
+                nl = _reduce_loop(c_minus + a)
+                new_loops = ([nl] if nl else []) + list(rest)
+                K2 = list(K); K2[idx] -= 1
+                ops.append((f"D-({coord},{orient})", tuple(new_loops), tuple(K2)))
+    out = []
+    for tag, ns, nK in ops:
+        supp_sz = sum(1 for v in nK if v < B)
+        out.append((tag, (ns, nK), supp_sz <= area_ell))
+    return out
+
+
+def _rev1_terminal_boundary_state():
+    """Construct d=2, L=2, P=empty, B=3, ell=partial p on interior p=(0,0) and return s0, p2, succ(p2)."""
+    _, _, _, sq = _rev1_unit_squares_d2()
+    sq_coords = [(x, y) for x in range(-2, 2) for y in range(-2, 2)]
+    plaq_pos = {c: sq(c[0], c[1]) for c in sq_coords}
+    B = 3
+    p_idx = sq_coords.index((0, 0))
+    q_idx = sq_coords.index((0, -1))
+    K0 = tuple(B for _ in sq_coords)
+    s0 = (plaq_pos[(0, 0)],)
+    succ_s0 = _allowed_ops_no_bad(s0, K0, sq_coords, plaq_pos, B, area_ell=1)
+    # Positive deformation of s0=(p) by p=(0,0) with orient=+1 reaches (p^2, K1, empty)
+    matches = [x for x in succ_s0 if x[0] == "D+((0, 0),1)"]
+    assert len(matches) == 1 and matches[0][2]
+    s_p2, K1 = matches[0][1]
+    assert s_p2 == (plaq_pos[(0, 0)] + plaq_pos[(0, 0)],)
+    assert K1[p_idx] == B - 1 and K1[q_idx] == B
+    assert sum(1 for v in K1 if v < B) == 1
+    succ_p2 = _allowed_ops_no_bad(s_p2, K1, sq_coords, plaq_pos, B, area_ell=1)
+    return (s0, K0, succ_s0), (s_p2, K1), succ_p2
+
+
+def section_9_rev1_regressions() -> None:
+    print("[Section 9] Revision 1 regression checks (terminal boundary, delta_{p_0}, conjugates, Zenodo 24820663)")
+
+    # 9a. Terminal-boundary state (p^2, K_1, empty) for d=2, L=2, P=empty, B=3, ell=partial p
+    (s0, K0, succ_s0), (s_p2, K1), succ_p2 = _rev1_terminal_boundary_state()
+    assert len(succ_s0) == 4 and all(in_om for _, _, in_om in succ_s0), "s0=(p) must be in Omega^o"
+    in_p2 = [x for x in succ_p2 if x[2]]
+    out_p2 = [x for x in succ_p2 if not x[2]]
+    assert any(tag == "S+" for tag, _, _ in in_p2), "splitting from (p^2, K1, empty) must stay in Omega"
+    assert any(tag.startswith("D") and "(0, -1)" in tag for tag, _, _ in out_p2), "deforming by q must leave Omega"
+    # Verify M well-definedness across the entire reachable Omega for d=2, L=2, P=empty, B=3, ell=partial p
+    _, _, _, sq = _rev1_unit_squares_d2()
+    sq_coords = [(x, y) for x in range(-2, 2) for y in range(-2, 2)]
+    plaq_pos = {c: sq(c[0], c[1]) for c in sq_coords}
+    B = 3
+    visited = {(s0, K0)}
+    queue = [(s0, K0)]
+    n_interior = 0
+    n_terminal_no_op = 0
+    n_terminal_exit = 0
+    while queue:
+        cur_s, cur_K = queue.pop(0)
+        # Canonical check: |supp(B-K)| <= 1
+        supp = sum(1 for v in cur_K if v < B)
+        assert supp <= 1
+        succs = _allowed_ops_no_bad(cur_s, cur_K, sq_coords, plaq_pos, B, area_ell=1)
+        if not succs:
+            n_terminal_no_op += 1
+            # Must be null or have isolated edge (n_e = 1) or supp = 1
+            if cur_s:
+                e0 = _canon_edge(cur_s[0][0])
+                cnt_s = sum(1 for lp in cur_s for ee in lp if _canon_edge(ee) == e0)
+                cnt_K = sum(cur_K[i] for i, c in enumerate(sq_coords) if any(_canon_edge(ee) == e0 for ee in plaq_pos[c]))
+                assert cnt_s + cnt_K == 1
+        elif any(not in_om for _, _, in_om in succs):
+            n_terminal_exit += 1
+            # Lemma 9(2) Case 1 check: must have supp == area(ell) == 1
+            assert supp == 1
+        else:
+            n_interior += 1
+            # Every allowed successor lies in Omega
+            assert all(in_om for _, _, in_om in succs)
+        for _, nxt, in_om in succs:
+            if in_om and nxt not in visited:
+                visited.add(nxt)
+                queue.append(nxt)
+    assert (s_p2, K1) in visited
+    print(f"  9a. Omega BFS (d=2, L=2, P=empty, B=3, ell=partial p): |Omega|={len(visited)}, interior={n_interior}, term_no_op={n_terminal_no_op}, term_exit={n_terminal_exit} (all satisfy Lemma 9(2))")
+
+    # 9b. Orientation balance delta_{p_0} vs delta_{p_0^{-1}} (Section 4.2 & Lemma 8(4))
+    p, q, p2, _ = _rev1_unit_squares_d2()
+    plaq_loops = {
+        ("p", 1): p, ("p", -1): _inv_loop(p),
+        ("q", 1): q, ("q", -1): _inv_loop(q),
+        ("p2", 1): p2, ("p2", -1): _inv_loop(p2),
+    }
+    e1 = p[0]  # ((0,0),(1,0)), also appears as e1^-1 in q
+    a_p = p[1:]
+    c_qinv = _rotate_to_edge(_inv_loop(q), e1)
+    c_q = _rotate_to_edge(q, _inv_edge(e1))
+    assert c_qinv is not None and c_q is not None
+    # 4 deformation cases from s = (p)
+    def_cases = [
+        ("D- by p^-1", ("p", -1), (), {}),
+        ("D+ by p", ("p", 1), (p + p,), {("p", -1): 2}),
+        ("D+ by q^-1", ("q", -1), (_reduce_loop((e1,) + c_qinv + (e1,) + a_p),), {("p", -1): 1, ("q", 1): 1}),
+        ("D- by q", ("q", 1), (_reduce_loop(c_q + a_p),), {("p", -1): 1, ("q", -1): 1}),
+    ]
+    c_sp0 = _edge_current_string((p,))
+    for label, p0_key, s_prime, J_bal in def_cases:
+        p0_inv_key = (p0_key[0], -p0_key[1])
+        assert _edge_current_string(s_prime) == _add_currents(c_sp0, _edge_current_loop(plaq_loops[p0_key])), f"current mismatch {label}"
+        assert _is_balanced(s_prime, J_bal, plaq_loops), f"(s', J) unbalanced {label}"
+        J_good = dict(J_bal); J_good[p0_key] = J_good.get(p0_key, 0) + 1
+        J_bad = dict(J_bal); J_bad[p0_inv_key] = J_bad.get(p0_inv_key, 0) + 1
+        assert _is_balanced((p,), J_good, plaq_loops), f"(s, J + delta_p0) unbalanced {label}"
+        assert not _is_balanced((p,), J_bad, plaq_loops), f"(s, J + delta_p0^-1) unexpectedly balanced {label}"
+    print("  9b. Orientation balance: c(s') = c(s) + c(partial p_0) verified in 4/4 D+/D- cases; delta_{p_0} balanced, delta_{p_0^-1} unbalanced.")
+
+    # 9c. Conjugate-pair cancellation (Lemma 3(c) & Lemma 7(2))
+    # Shared edge between p=[0,1]x[0,1] and p2=[1,2]x[0,1] is ((1,0),(1,1)) = p[1] = p2[3]^-1
+    rect_1x2 = _reduce_loop(p[2:] + p[:1] + p2[:3])
+    assert len(rect_1x2) == 6
+    assert all(rect_1x2[i][1] == rect_1x2[(i + 1) % 6][0] for i in range(6))
+    J_conj = {("p", -1): 2, ("p", 1): 1, ("p2", -1): 1}
+    assert _is_balanced((rect_1x2,), J_conj, plaq_loops)
+    assert len(J_conj) == 3 and _unoriented_support_size(J_conj) == 2
+    J_hat = _cancel_conjugates(J_conj)
+    assert _is_balanced((rect_1x2,), J_hat, plaq_loops)
+    assert J_hat == {("p", -1): 1, ("p2", -1): 1} and len(J_hat) == 2
+    # Confirm no J supported on o({p}) alone can balance 1x2 rectangle (even with both orientations)
+    for jp in range(4):
+        for jm in range(4):
+            assert not _is_balanced((rect_1x2,), {("p", 1): jp, ("p", -1): jm}, plaq_loops)
+    print("  9c. Conjugate-pair cancellation: |S|=3 -> |{|p|}|=2 -> |supp(J_hat)|=2; o({p}) cannot balance 1x2 rectangle.")
+
+    # 9d. Zenodo 24820663 (Sonny v1.0.0) certified comparison ratios
+    trunc_ratio = Fraction(160, 9) / Fraction(121, 40)
+    assert trunc_ratio == Fraction(6400, 1089)
+    trunc_ratio_arb = arb_from_frac(trunc_ratio)
+    # Check (R-2)(T-2) >= 4 <=> |ell| <= area(ell) for 1 <= R <= T <= 10
+    for R in range(1, 11):
+        for T in range(R, 11):
+            assert ((R - 2) * (T - 2) >= 4) == (2 * (R + T) <= R * T)
+    # Check Theorem 3(b) matching Sonny's d=4, N=480, B=19, beta=1/16000, theta=1/2, rho=9/10
+    r_m = arb_from_frac(Fraction(2 * 480, 19) * Fraction(1, 16000))
+    e1 = arb(1).exp()
+    assert_arb_lt(arb(2) * e1 * r_m / (arb(1) - r_m), arb(1), "match d=4 tail pref")
+    assert_arb_le((arb(2) / (arb(1) - arb(2) * r_m)) * ((r_m.exp() * (arb(2) * e1 * r_m).sqrt()) ** 19), arb(1) / arb(9), "match d=4 Lemma 4(3) high-k")
+    assert_arb_le(arb(2), ((arb(-2) * r_m).exp() * (arb(10) / arb(9)).sqrt()) ** 19, "match d=4 Lemma 4(3) low-k")
+    match_slope = (arb(80) / arb(3)) * (arb(1) + arb(480).rsqrt())
+    match_gain = (arb(160) / arb(3)) / match_slope
+    # Check Theorem 3(b) rho=10/11 at d=4, N=1500, B=25, beta=1/16000
+    r_15 = arb_from_frac(Fraction(2 * 1500, 25) * Fraction(1, 16000))
+    assert_arb_le((arb(2) / (arb(1) - arb(2) * r_15)) * ((r_15.exp() * (arb(2) * e1 * r_15).sqrt()) ** 25), arb(1) / arb(10), "d=4 N=1500 rho=10/11 high-k")
+    assert_arb_le(arb(2), ((arb(-2) * r_15).exp() * (arb(11) / arb(10)).sqrt()) ** 25, "d=4 N=1500 rho=10/11 low-k")
+    # Check Theorem 2 vs Sonny all_rect (d=2..5) and Theorem 3(a) N0 vs Sonny all_rect
+    assert Fraction(1, 4000) / Fraction(1, 10000) == Fraction(5, 2)
+    assert Fraction(1, 9000) / Fraction(1, 25000) == Fraction(25, 9)
+    assert Fraction(1, 16000) / Fraction(1, 50000) == Fraction(25, 8)
+    assert Fraction(1, 25000) / Fraction(1, 90000) == Fraction(18, 5)
+    assert Fraction(1, 25000) / Fraction(1, 30000) == Fraction(6, 5)
+    print(f"  9d. Zenodo 24820663 ratios: trunc (160/9)/(121/40) = {arb_enclose_dec(trunc_ratio_arb, 6)}x; d=4 N=480 match slope <= {arb_upper_dec(match_slope, 3)}*beta ({arb_enclose_dec(match_gain, 6)}x smaller than (160/3)*beta).")
+    print("  PASS: all Revision 1 regression checks passed.")
 
 
 def main() -> int:
@@ -1022,6 +1362,7 @@ def main() -> int:
     section_6_finite_checks()
     section_7_errata()
     section_8_tamper_tests()
+    section_9_rev1_regressions()
     print("=== ALL CHECKS PASSED (exit 0) ===")
     return 0
 
